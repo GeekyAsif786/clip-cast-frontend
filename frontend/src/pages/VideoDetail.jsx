@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getVideoById } from '../api/video';
+import { getVideoById, recordView } from '../api/video';
 import { toggleVideoLike as toggleLikeApi } from '../api/like';
 import { toggleSubscription as toggleSubApi } from '../api/subscription';
 import Loader from '../components/Loader';
@@ -17,6 +17,8 @@ function VideoDetail() {
     const [isLiked, setIsLiked] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false);
 
+    const viewRecordedRef = React.useRef(false);
+
     useEffect(() => {
         const fetchVideo = async () => {
             try {
@@ -25,6 +27,12 @@ function VideoDetail() {
                 // Set initial like/subscribe state if available in response
                 setIsLiked(response.data.data.isLiked);
                 setIsSubscribed(response.data.data.isSubscribed);
+                
+                // Record view only once per mount
+                if (!viewRecordedRef.current) {
+                    viewRecordedRef.current = true;
+                    await recordView(videoId);
+                }
             } catch (err) {
                 console.error("Error fetching video:", err);
                 setError("Failed to load video");
@@ -34,6 +42,11 @@ function VideoDetail() {
         };
 
         fetchVideo();
+        
+        // Reset ref when videoId changes
+        return () => {
+            viewRecordedRef.current = false;
+        };
     }, [videoId]);
 
     const handleLike = async () => {

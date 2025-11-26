@@ -17,7 +17,7 @@ function Search() {
                 // Assuming getAllVideos supports a search query param, e.g., ?query=... or ?search=...
                 // Based on video.routes.js: router.route("/").get(getVideoBySearch)
                 // And getVideoBySearch controller likely uses req.query
-                const response = await getAllVideos({ query }); 
+                const response = await getAllVideos({ search: query }); 
                 setVideos(response.data.data.videos || []);
             } catch (err) {
                 console.error("Error searching videos:", err);
